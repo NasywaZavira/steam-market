@@ -77,6 +77,15 @@ function Benchmark() {
     ? Math.max(0.01, ...result.rows.filter((row) => row.sampleIsLarge).map((row) => row.upper))
     : 0.01
   const years = result?.years ?? []
+  const sel = result && validPrice ? result.rows[selectedBucket] : null
+  let assessment = null
+  if (best && sel) {
+    if (selectedBucket === 0) assessment = 'Free games are left out of the price recommendation.'
+    else if (!sel.sampleIsLarge) assessment = `Only ${formatNumber(sel.count)} games sit in your planned range, too few to judge it.`
+    else if (sel === best) assessment = 'Your planned price is already in the best-performing range.'
+    else if (sel.upper < best.lower) assessment = `Your planned range performs lower (${formatPercent(sel.rate)} vs ${formatPercent(best.rate)}), and the confidence ranges do not overlap.`
+    else assessment = `Your planned range (${formatPercent(sel.rate)}) is not clearly worse: its confidence range overlaps the best range, so the data cannot separate them.`
+  }
 
   return (
     <>
@@ -152,21 +161,25 @@ function Benchmark() {
             },
           ]} />
 
-          <Panel title="Price recommendation" description={`${selectedGenres.length ? selectedGenres.join(mode === 'and' ? ' + ' : ' / ') : 'All genres'} · ${benchmarkPeriods[periodKey].label}`}>
+          <section className="verdict">
             {!best ? (
               <p>The sample is too small to recommend a price for this selection. Try selecting fewer genres, switching to union mode, or choosing all years.</p>
             ) : (
-              <ul className="finding-list">
-                <li><strong>Best price range: {best.label}.</strong> Success rate {formatPercent(best.rate)} (95% CI {formatPercent(best.lower)}–{formatPercent(best.upper)}, from {formatNumber(best.count)} games). This range has the highest confidence-bound lower limit among ranges with sufficient samples.</li>
-                {validPrice && (
-                  <li>
-                    Your planned price of {formatUsdInput(parsedPrice)} falls in the <strong>{priceBuckets[selectedBucket]}</strong> tier.
-                    {' '}Its success rate is {formatPercent(result.rows[selectedBucket].rate)} across {formatNumber(result.rows[selectedBucket].count)} games.
-                  </li>
-                )}
-              </ul>
+              <>
+                <div className="price-tag"><small>Best price range</small><strong>{best.label}</strong></div>
+                <div>
+                  <h2>{selectedGenres.length ? selectedGenres.join(mode === 'and' ? ' + ' : ' / ') : 'All genres'} · {benchmarkPeriods[periodKey].label}</h2>
+                  {assessment && <p className="verdict-lead">{assessment}</p>}
+                  <ul className="finding-list">
+                    <li>Success rate {formatPercent(best.rate)} (95% CI {formatPercent(best.lower)}–{formatPercent(best.upper)}, from {formatNumber(best.count)} games). It has the highest confidence-bound lower limit among ranges with sufficient samples. This is a comparison of past games, not a prediction.</li>
+                    {validPrice && selectedBucket > 0 && (
+                      <li>Your planned price of {formatUsdInput(parsedPrice)} falls in <strong>{priceBuckets[selectedBucket]}</strong>: success rate {formatPercent(result.rows[selectedBucket].rate)} across {formatNumber(result.rows[selectedBucket].count)} games.</li>
+                    )}
+                  </ul>
+                </div>
+              </>
             )}
-          </Panel>
+          </section>
 
           <Panel title="Success rate by price range" description="Thin lines show 95% confidence intervals. Ranges with fewer than 30 games are marked in gray and should be treated cautiously.">
             <div className="benchmark-rows">
@@ -221,7 +234,7 @@ function Benchmark() {
             {years.length ? <TrendChart data={years} valueKey="count" label="Games released per year for selected genres" formatValue={formatNumber} /> : <p>No data for this selection.</p>}
             </Panel>
             <Panel title="Success rate by release year" description={`${selectedGenres.length ? selectedGenres.join(', ') : 'All genres'}, all prices`}>
-            {years.length ? <TrendChart data={years} valueKey="rate" label="Success rate by year for selected genres" formatValue={(value) => formatPercent(value, 0)} type="line" color="#eb6834" /> : <p>No data for this selection.</p>}
+            {years.length ? <TrendChart data={years} valueKey="rate" label="Success rate by year for selected genres" formatValue={(value) => formatPercent(value, 0)} type="line" color="#a4d007" /> : <p>No data for this selection.</p>}
             <p className="footnote">2026 is incomplete.</p>
             </Panel>
           </div>
@@ -236,7 +249,6 @@ function Benchmark() {
 function PageHeading() {
   return (
     <div className="page-intro">
-      <p className="eyebrow">PRICE BENCHMARK</p>
       <h1>Price benchmark for indie developers</h1>
       <p>Select one or more genres that fit your game and a release period. The dashboard shows which price ranges most often contain successful games (at least 200,000 owners), along with uncertainty estimates.</p>
     </div>
