@@ -2,53 +2,65 @@ import { kpis } from '../data/dashboard.js'
 import MetricGrid from '../components/MetricGrid.jsx'
 import Panel from '../components/Panel.jsx'
 
+const pick = (...labels) => kpis.filter((kpi) => labels.includes(kpi.label))
+
 const shortcuts = [
-  { href: '#tren', title: 'What does the Steam market look like?', text: 'Explore game releases and estimated revenue by year.' },
-  { href: '#benchmark', title: 'Which price ranges are most successful?', text: 'Compare prices by genre and release period.' },
-  { href: '#genre', title: 'Which genres earn more?', text: 'Compare estimated revenue, success rates, and competition.' },
-  { href: '#metodologi', title: 'How reliable are these numbers?', text: 'Review the definitions, assumptions, and limitations.' },
+  { href: '#tren', title: 'What does the Steam market look like?', text: 'Releases and estimated revenue by year.' },
+  { href: '#genre', title: 'Which genres earn more?', text: 'Revenue, success rates, and competition by genre.' },
+  { href: '#benchmark', title: 'Which price should I pick?', text: 'Success rate by price range, filtered to your genre.' },
+  { href: '#metodologi', title: 'How reliable are these numbers?', text: 'Definitions, assumptions, and limitations.' },
+]
+
+const findings = [
+  { head: 'Revenue is highly concentrated.', body: 'The top 1% of games account for 77.2% of estimated revenue; the median game has about 10,000 owners.', so: 'Plan for the typical outcome: the 200,000-owner success bar is 20× the median game.' },
+  { head: 'Low prices do not guarantee high revenue.', body: 'The US$0.01–5 tier contains 53.2% of games but only 14.5% of revenue.', so: 'The cheapest tier is also the most crowded one.' },
+  { head: 'Revenue is spread across several tiers.', body: 'The US$5–15 and over-US$30 tiers each account for about 29–30% of revenue.', so: 'No single price owns the market, so genre and positioning matter.' },
+  { head: 'The highest success rate is in the US$15–30 tier (about 9%).', body: 'Sample size and genre still change this picture.', so: 'Check the benchmark for your own genre before settling on a price.' },
 ]
 
 function Overview() {
   return (
     <>
-      <div className="page-intro">
-        <p className="eyebrow">OVERVIEW</p>
-        <h1>Steam Market Dashboard</h1>
-        <p>
-          A data-based pricing benchmark for indie developers preparing to release a game on Steam.
-          The market is crowded and revenue is highly uneven—use these figures as context, not as
-          a guarantee of results.
-        </p>
-      </div>
-
-      <MetricGrid items={kpis} />
-
-      <div className="content-grid overview-grid">
-        <Panel title="The problem">
+      <section className="hero">
+        <div>
+          <h1>Most Steam games stay small. <em>Your price</em> is one lever you can set with data.</h1>
           <p>
-            Indie developers often set prices by intuition or by copying a few competitors.
-            This dashboard compares the price ranges most often associated with successful games
-            (estimated owners of at least 200,000) across relevant genres and release periods.
+            Before you release on Steam, see how crowded the market is, which genres and price ranges
+            produce successful games, and where your planned price sits. These are descriptive estimates,
+            not a guarantee of results.
           </p>
-        </Panel>
-        <Panel title="Key findings" description="Based on the cleaned Steam dataset.">
-          <ul className="finding-list">
-            <li><strong>Revenue is highly concentrated.</strong> The top 1% of games account for 77.2% of estimated revenue; the median game has about 10,000 owners.</li>
-            <li><strong>Low prices do not guarantee high revenue.</strong> The US$0.01–5 tier contains 53.2% of games but only 14.5% of revenue.</li>
-            <li><strong>Revenue is distributed across several tiers.</strong> The US$5–15 and over-US$30 tiers each account for about 29–30% of revenue.</li>
-            <li><strong>The highest success rate is in the US$15–30 tier</strong> (about 9%), but sample size and genre still matter.</li>
-          </ul>
-        </Panel>
-      </div>
+          <div className="hero-actions">
+            <a className="btn btn-primary" href="#benchmark">Benchmark my price →</a>
+            <a className="btn btn-ghost" href="#tren">See the market first</a>
+          </div>
+        </div>
+      </section>
 
-      <Panel title="Start with a question" description="Choose a page to explore the data.">
+      <h2 className="section-title">1. How big and how crowded</h2>
+      <MetricGrid className="three" items={pick('Total games', 'Estimated total revenue', 'Free games')} />
+      <h2 className="section-title">2. How uneven the outcomes are</h2>
+      <MetricGrid className="three" items={pick('Median owners per game', 'Success rate', 'Revenue from top 1% of games')} />
+      <h2 className="section-title">3. Price and quality</h2>
+      <MetricGrid className="three" items={pick('Median paid-game price', 'Median positive review ratio')} />
+
+      <Panel title="What this means for a developer" description="Based on the cleaned Steam dataset.">
+        <ul className="finding-list">
+          {findings.map((item) => (
+            <li key={item.head}>
+              <strong>{item.head}</strong> {item.body}
+              <span className="implication"> {item.so}</span>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+
+      <Panel title="Where to go next" description="Follow the numbered path, or jump to the question you have.">
         <div className="shortcut-grid">
           {shortcuts.map((shortcut) => (
             <a className="shortcut-card" href={shortcut.href} key={shortcut.href}>
               <strong>{shortcut.title}</strong>
               <span>{shortcut.text}</span>
-              <span className="shortcut-arrow" aria-hidden="true">→</span>
+              <span className="shortcut-arrow" aria-hidden="true"></span>
             </a>
           ))}
         </div>
