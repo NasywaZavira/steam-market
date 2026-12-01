@@ -1,4 +1,4 @@
-function TrendChart({ data, valueKey, label, formatValue, type = 'bar', color = '#2a78d6' }) {
+function TrendChart({ data, valueKey, label, formatValue, type = 'bar', color = '#66c0f4' }) {
   const width = 760
   const height = 230
   const margin = { top: 14, right: 12, bottom: 32, left: 62 }
