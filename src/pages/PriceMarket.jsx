@@ -2,6 +2,7 @@ import { priceTiers, totalGames, totalRevenue } from '../data/dashboard.js'
 import { formatNumber, formatPercent, formatUsd, formatUsdMillions } from '../lib/format.js'
 import BarList from '../components/BarList.jsx'
 import DataTable from '../components/DataTable.jsx'
+import Takeaway from '../components/Takeaway.jsx'
 import Panel from '../components/Panel.jsx'
 
 const shareRows = priceTiers.map((tier) => ({
@@ -9,6 +10,9 @@ const shareRows = priceTiers.map((tier) => ({
   games: tier.count / totalGames,
   revenue: tier.revenue / totalRevenue,
 }))
+
+const topSuccess = [...priceTiers].sort((a, b) => b.success - a.success)[0]
+const crowded = [...shareRows].sort((a, b) => b.games - a.games)[0]
 
 const priceColumns = [
   { key: 'label', label: 'Price tier' },
@@ -25,10 +29,13 @@ function PriceMarket() {
   return (
     <>
       <div className="page-intro">
-        <p className="eyebrow">MARKET: PRICE</p>
         <h1>Market by price tier</h1>
         <p>Compare the share of games, estimated revenue, and performance metrics across price ranges.</p>
       </div>
+
+      <Takeaway>
+        The {crowded.label} tier holds {formatPercent(crowded.games)} of games but only {formatPercent(crowded.revenue)} of estimated revenue. Success is highest in the {topSuccess.label} tier ({formatPercent(topSuccess.success, 0)}).
+      </Takeaway>
 
       <div className="content-grid">
         <Panel title="Share of games vs. revenue by price tier" description="A tier with a revenue share well above its share of games appears more efficient in these estimates.">
@@ -51,7 +58,7 @@ function PriceMarket() {
         </Panel>
         <div className="stacked-panels">
           <Panel title="Success rate by tier" description="Share of games with at least 200,000 owners.">
-            <BarList rows={priceTiers.map((tier) => ({ label: tier.label, value: tier.success }))} valueLabel={(value) => formatPercent(value, 0)} maxValue={0.1} />
+            <BarList rows={priceTiers.map((tier) => ({ label: tier.label, value: tier.success }))} valueLabel={(value) => formatPercent(value, 0)} maxValue={0.1} color="green" />
           </Panel>
           <Panel title="Median positive review ratio by tier" description="Only games with at least 10 reviews.">
             <BarList rows={priceTiers.map((tier) => ({ label: tier.label, value: tier.positive }))} valueLabel={(value) => formatPercent(value, 0)} maxValue={1} color="orange" />

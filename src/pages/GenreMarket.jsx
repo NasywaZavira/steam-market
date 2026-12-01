@@ -3,6 +3,7 @@ import { genres } from '../data/dashboard.js'
 import { formatNumber, formatPercent, formatUsd, formatUsdMillions } from '../lib/format.js'
 import BarList from '../components/BarList.jsx'
 import DataTable from '../components/DataTable.jsx'
+import Takeaway from '../components/Takeaway.jsx'
 import Panel from '../components/Panel.jsx'
 
 const metrics = [
@@ -35,10 +36,12 @@ function GenreMarket() {
   return (
     <>
       <div className="page-intro">
-        <p className="eyebrow">MARKET: GENRE</p>
         <h1>Genre comparison</h1>
         <p>The 12 genres with the highest estimated revenue. A game can belong to multiple genres, so genre totals should not be added together.</p>
       </div>
+      <Takeaway>
+        {sortedGenres[0].name} ranks first on {metric.label.toLowerCase()} ({metric.format(sortedGenres[0][metricKey])}). The ranking changes with the metric, so compare several before choosing a genre.
+      </Takeaway>
       <Panel
         title="Genre performance"
         description="Choose a metric to rank the comparison. Revenue is estimated in millions of US dollars."
